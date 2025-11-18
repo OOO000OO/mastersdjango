@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title_page }}</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .main-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+        .page-body {
+            padding: 2rem;
+        }
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 12px 30px;
+        }
+        .btn-primary-custom:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+            color: white;
+        }
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .character-count {
+            font-size: 0.8rem;
+            color: #6c757d;
+            text-align: right;
+            margin-top: 5px;
+        }
+        .tags-container {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 0.5rem;
+        }
+        .tag-item {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            margin: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-card">
+        <!-- Заголовок -->
+        <div class="page-header">
+            <h1 class="mb-0">
+                <i class="fas fa-{{ 'edit' if 'Изменить' in title_page else 'plus' }} me-2"></i>
+                {{ title_page }}
+            </h1>
+        </div>
+
+        <!-- Тело формы -->
+        <div class="page-body">
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="id_title" class="form-label">
+                        <i class="fas fa-heading me-2"></i>Заголовок заметки
+                    </label>
+                    <input type="text" name="title" id="id_title" 
+                           class="form-control" 
+                           value="{{ form.title.value|default:'' }}"
+                           placeholder="Введите заголовок заметки"
+                           maxlength="200"
+                           oninput="updateTitleCount(this)"
+                           required>
+                    <div class="character-count">
+                        <span id="titleCount">0</span>/200 символов
+                    </div>
+                    {% if form.title.errors %}
+                    <div class="text-danger mt-1">
+                        {% for error in form.title.errors %}
+                        <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_body" class="form-label">
+                        <i class="fas fa-align-left me-2"></i>Текст заметки
+                    </label>
+                    <textarea name="body" id="id_body" 
+                              class="form-control" 
+                              rows="8"
+                              placeholder="Введите текст заметки..."
+                              oninput="updateBodyCount(this)">{{ form.body.value|default:'' }}</textarea>
+                    <div class="character-count">
+                        <span id="bodyCount">0</span> символов
+                    </div>
+                    {% if form.body.errors %}
+                    <div class="text-danger mt-1">
+                        {% for error in form.body.errors %}
+                        <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if form.tags %}
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-tags me-2"></i>Теги
+                    </label>
+                    <div class="tags-container">
+                        {{ form.tags }}
+                    </div>
+                    {% if form.tags.errors %}
+                    <div class="text-danger mt-1">
+                        {% for error in form.tags.errors %}
+                        <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    <div class="form-text">Выберите теги для заметки (удерживайте Ctrl для выбора нескольких)</div>
+                </div>
+                {% endif %}
+
+                <!-- Кнопки -->
+                <div class="d-flex gap-2 flex-wrap mt-4">
+                    <button type="submit" class="btn btn-primary-custom">
+                        <i class="fas fa-save me-2"></i>
+                        {% if 'Изменить' in title_page %}Обновить заметку{% else %}Создать заметку{% endif %}
+                    </button>
+                    <a href="{% url 'notes' %}" class="btn btn-secondary">
+                        <i class="fas fa-times me-2"></i>Отмена
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Счетчики символов
+        function updateTitleCount(input) {
+            const count = input.value.length;
+            document.getElementById('titleCount').textContent = count;
+        }
+
+        function updateBodyCount(textarea) {
+            const count = textarea.value.length;
+            document.getElementById('bodyCount').textContent = count;
+        }
+
+        // Инициализация счетчиков при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            const titleInput = document.getElementById('id_title');
+            const bodyTextarea = document.getElementById('id_body');
+            
+            if (titleInput) updateTitleCount(titleInput);
+            if (bodyTextarea) updateBodyCount(bodyTextarea);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Комментарий #{{ comment.id }}</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .main-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+        .page-body {
+            padding: 2rem;
+        }
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+        }
+        .btn-primary-custom:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+            color: white;
+        }
+        .info-card {
+            border-left: 4px solid #667eea;
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+        .comment-text {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-style: italic;
+        }
+        .badge-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-card">
+        <!-- Заголовок -->
+        <div class="page-header">
+            <h1 class="mb-3"><i class="fas fa-comment me-2"></i>Комментарий</h1>
+            <span class="badge badge-custom bg-primary fs-6">#{{ comment.id }}</span>
+        </div>
+
+        <!-- Тело страницы -->
+        <div class="page-body">
+            <!-- Основная информация -->
+            <div class="info-card">
+                <h4><i class="fas fa-info-circle me-2"></i>Основная информация</h4>
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <p><strong><i class="fas fa-id-card me-2"></i>ID:</strong> {{ comment.id }}</p>
+                        <p><strong><i class="fas fa-user me-2"></i>Автор:</strong> {{ comment.author }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong><i class="fas fa-calendar-plus me-2"></i>Дата создания:</strong> {{ comment.created_at }}</p>
+                        <p><strong><i class="fas fa-calendar-check me-2"></i>Дата обновления:</strong> {{ comment.updated_at }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Текст комментария -->
+            <div class="info-card">
+                <h4><i class="fas fa-align-left me-2"></i>Текст комментария</h4>
+                <div class="comment-text">
+                    <i class="fas fa-quote-left me-2 text-muted"></i>
+                    {{ comment.text }}
+                </div>
+            </div>
+
+            <!-- Заметка -->
+            <div class="info-card">
+                <h4><i class="fas fa-sticky-note me-2"></i>Заметка</h4>
+                <div class="d-flex align-items-center p-3 bg-white rounded border">
+                    <i class="fas fa-file-alt me-3 fs-4 text-primary"></i>
+                    <div>
+                        <h6 class="mb-1">{{ comment.note.title }}</h6>
+                        <small class="text-muted">ID: {{ comment.note.id }}</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Действия -->
+            <div class="d-flex gap-2 flex-wrap mt-4">
+                <a href="{% url 'update-comment' comment.id %}" class="btn btn-warning">
+                    <i class="fas fa-edit me-2"></i>Редактировать
+                </a>
+                <a href="{% url 'delete-comment' comment.id %}" class="btn btn-danger"
+                   onclick="return confirm('Вы уверены, что хотите удалить этот комментарий?')">
+                    <i class="fas fa-trash me-2"></i>Удалить
+                </a>
+                <a href="{% url 'comments' %}" class="btn btn-primary-custom">
+                    <i class="fas fa-arrow-left me-2"></i>Назад к списку
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
